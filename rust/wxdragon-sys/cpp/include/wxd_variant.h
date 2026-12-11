@@ -102,6 +102,20 @@ wxd_Variant_GetDouble(const wxd_Variant_t* variant, double* out_value);
 WXD_EXPORTED int
 wxd_Variant_GetString_Utf8(const wxd_Variant_t* variant, char* out, size_t out_len);
 
+/**
+ * A wxDataViewCheckIconText (no icon) holding the UTF-8 text `s` (NUL-terminated)
+ * and the check box state `state` (0 unchecked, 1 checked, 2 undetermined).
+ */
+WXD_EXPORTED void
+wxd_Variant_SetCheckIconText_Utf8(wxd_Variant_t* variant, const char* s, int state);
+
+/**
+ * Reads a wxDataViewCheckIconText. Returns -1 if the variant holds none; otherwise
+ * stores its state in *state (if not NULL) and copies its text as wxd_Variant_GetString_Utf8 does.
+ */
+WXD_EXPORTED int
+wxd_Variant_GetCheckIconText_Utf8(const wxd_Variant_t* variant, char* out, size_t out_len, int* state);
+
 WXD_EXPORTED wxd_DateTime_t*
 wxd_Variant_GetDateTime(const wxd_Variant_t* variant);
 

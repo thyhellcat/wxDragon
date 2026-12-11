@@ -21,6 +21,8 @@ pub enum VariantType {
     ArrayString,
     Progress,
     IconText,
+    /// A check box state with a text (and an optional icon, not set here).
+    CheckIconText,
 }
 
 impl VariantType {
@@ -37,6 +39,7 @@ impl VariantType {
             VariantType::ArrayString => "wxArrayString",
             VariantType::Progress => "long",
             VariantType::IconText => "wxDataViewIconText",
+            VariantType::CheckIconText => "wxDataViewCheckIconText",
         }
     }
 }
@@ -117,6 +120,29 @@ impl Variant {
         let mut var = Self::new();
         unsafe { ffi::wxd_Variant_SetBitmap(var.as_mut_ptr(), bmp.as_const_ptr()) };
         var
+    }
+
+    /// A `wxDataViewCheckIconText` with `text`, no icon, checked or not, for the
+    /// check-icon-text renderer.
+    pub fn from_check_icon_text(text: &str, checked: bool) -> Self {
+        let mut var = Self::new();
+        let c = std::ffi::CString::new(text).unwrap_or_default();
+        unsafe { ffi::wxd_Variant_SetCheckIconText_Utf8(var.as_mut_ptr(), c.as_ptr(), i32::from(checked)) };
+        var
+    }
+
+    /// The text and the state (0 unchecked, 1 checked, 2 undetermined) of a
+    /// `wxDataViewCheckIconText`; `None` if the variant holds none.
+    pub fn get_check_icon_text(&self) -> Option<(String, i32)> {
+        let mut state = 0_i32;
+        let needed = unsafe { ffi::wxd_Variant_GetCheckIconText_Utf8(self.as_const_ptr(), std::ptr::null_mut(), 0, &mut state) };
+        if needed < 0 {
+            return None;
+        }
+        let mut buf = vec![0; needed as usize + 1];
+        unsafe { ffi::wxd_Variant_GetCheckIconText_Utf8(self.as_const_ptr(), buf.as_mut_ptr(), buf.len(), &mut state) };
+        let text = unsafe { CStr::from_ptr(buf.as_ptr()).to_string_lossy().into_owned() };
+        Some((text, state))
     }
 
     /// Create a new variant from a slice of Rust strings by storing a wxArrayString by value inside wxVariant.

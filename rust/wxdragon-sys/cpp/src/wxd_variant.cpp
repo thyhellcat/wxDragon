@@ -6,6 +6,7 @@
 #include <wx/string.h>
 #include <wx/variant.h>
 #include <wx/arrstr.h>
+#include <wx/dataview.h>
 #if wxUSE_DATETIME
 #include <wx/datetime.h>
 #endif
@@ -441,4 +442,31 @@ wxd_Variant_GetArrayStringClone(const wxd_Variant_t* variant)
     if (!cloned)
         return nullptr;
     return reinterpret_cast<wxd_ArrayString_t*>(cloned);
+}
+
+extern "C" WXD_EXPORTED void
+wxd_Variant_SetCheckIconText_Utf8(wxd_Variant_t* variant, const char* s, int state)
+{
+    wxVariant* v = as_wx_mut(variant);
+    if (!v)
+        return;
+    wxDataViewCheckIconText value(wxString::FromUTF8(s ? s : ""), wxBitmapBundle(),
+                                  static_cast<wxCheckBoxState>(state));
+    *v << value;
+}
+
+extern "C" WXD_EXPORTED int
+wxd_Variant_GetCheckIconText_Utf8(const wxd_Variant_t* variant, char* out, size_t out_len,
+                                  int* state)
+{
+    if (!variant)
+        return -1;
+    const wxVariant* v = as_wx_const(variant);
+    if (v->IsNull() || v->GetType() != "wxDataViewCheckIconText")
+        return -1;
+    wxDataViewCheckIconText value;
+    value << *v;
+    if (state)
+        *state = static_cast<int>(value.GetCheckedState());
+    return (int)wxd_cpp_utils::copy_wxstring_to_buffer(value.GetText(), out, out_len);
 }
